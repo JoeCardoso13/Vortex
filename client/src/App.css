@@ -1,0 +1,258 @@
+@import url("Min.css"); /* DO NOT DELETE */
+
+#root {
+  color: white;
+  background-color: rgb(42, 42, 40);
+}
+
+header {
+  box-sizing: border-box;
+  position: fixed;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 10%;
+  border: 1px solid rgb(29, 29, 29);
+  z-index: 1000;
+  background-color: rgb(42, 42, 40);
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 0;
+  min-height: 100vh;
+  height: 100%;
+}
+
+h1 {
+  font-size: 1.5em;
+  display: inline-block;
+  width: 50%;
+}
+
+h2:hover {
+  cursor: pointer;
+}
+
+em {
+  color: red;
+}
+
+p.request-count {
+  width: 50%;
+  display: inline-block;
+  text-align: right;
+}
+
+ol {
+  width: 100%;
+  margin-top: 10px;
+}
+
+li {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+dl {
+  display: flex;
+  flex-direction: row;
+  border: 1px solid rgb(83, 83, 83);
+  border-style: solid none none;
+}
+
+dt {
+  margin-bottom: 3px;
+  width: 85%;
+  min-width: 0; /* let it shrink */
+}
+
+.get .method {  
+  color: rgb(64, 200, 125);
+}
+
+.post .method {
+  color: #375a7f
+}
+
+.put .method {
+  color: rgb(210, 210, 56);
+}
+
+.delete .method {
+  color: rgb(193, 83, 83);
+}
+
+.get .path {
+  background-color: rgb(64, 200, 125);
+}
+
+.post .path {
+  background-color: #375a7f
+}
+
+.put .path {
+  background-color: rgb(210, 210, 56);
+}
+
+.delete .path {
+  background-color: rgb(193, 83, 83);
+}
+
+pre ul {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+pre {
+  max-height: 150px;
+  max-width: 600px;
+  min-width: 100%;
+  width: auto;
+  overflow: auto;
+  overflow-x: auto;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  background-color: #414141;
+  white-space: pre;
+  word-wrap: break-word;
+}
+
+kbd {
+  font-family: 'Courier New', Courier, monospace;
+  background-color: #2d2d2d;
+  color: #f8f8f2;
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: .85em;
+  border: 1px solid #444;
+  white-space: nowrap;
+}
+
+span {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.left-request-info {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 10%;
+  justify-content: center;
+}
+
+.right-request-info {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0;
+  width: 100%;
+}
+
+.right-request-info button {
+  text-align: left;
+  padding: 8px;
+  width: 100%;
+}
+
+.method {
+  color: rgb(64, 200, 125);
+}
+
+.path {
+  box-sizing: border-box;
+  padding: 8px;
+  background-color: rgb(64, 200, 125);
+  border-radius: 3px;
+  word-break: break-word;
+}
+
+.visible {
+  box-sizing: border-box;
+  display: block;
+}
+
+.hidden {
+  display: none;
+}
+
+.home-flex {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.new_bin_form {
+  display: flex;
+  padding: 25px;
+  margin: 25px;
+  justify-content: center;
+  border: 1px solid rgb(255, 255, 255);
+  border-style: solid;
+}
+
+.bin_list {
+  display: flex;
+  flex-direction: column;
+  margin: 25px;
+  padding: 25px;
+  border: 1px solid rgb(255, 255, 255);
+  border-style: solid;
+}
+
+.bin_list_items {
+  margin: 5px 0px 0px 10px
+}
+
+.bin_list_link {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+.bin_list_link:hover { text-decoration: underline; }
+
+.time, .date {
+  display: flex;
+  width: 100px;
+}
+
+#burn-button {
+  margin: 0 1px;
+  background-color: rgb(255, 186, 58);
+  border: none;
+  border-radius: 3px;
+}
+
+#delete-button {
+  margin: 0 1px;
+  background-color: rgb(255, 60, 60);
+  border: none;
+  border-radius: 3px;
+}
+
+#clipboard, #checkbox {
+  display: inline-block;
+  width: 20px;
+  filter: invert();
+}
+
+#clock, #calendar {
+  width: 10px;
+  filter: invert();
+  margin: 0 2px;
+}
+
+#clipboard:hover, #checkbox:hover {
+  cursor: pointer;
+}
+
+#bin-data {
+  width: 80%;
+  display: block;
+}
