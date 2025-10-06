@@ -1,17 +1,25 @@
 from flask import jsonify
 from pymongo import MongoClient
+from pymongo.database import Database
+from pymongo.results import InsertOneResult
 import psycopg2
+from psycopg2.extensions import connection as PgConnection
 from bson.objectid import ObjectId
 import os
 import logging
 from dotenv import load_dotenv
+from typing import List, Tuple, Dict, Any
 
 load_dotenv()
 
 logger = logging.getLogger(__name__)
 
 class DatabaseService:
-    def __init__(self):
+    mongo_client: MongoClient
+    mongo_db: Database
+    connection: PgConnection
+
+    def __init__(self) -> None:
         try:
             # MongoDB connection
             mongo_uri = os.getenv('MONGO_URI', 'mongodb://localhost:27017/')
@@ -33,7 +41,7 @@ class DatabaseService:
             logger.error(f"Database connection error: {str(e)}", exc_info=True)
             raise
 
-    def get_all_bins(self):
+    def get_all_bins(self) -> List[Tuple[str]]:
         """Get all bin URLs from the database."""
         try:
             query = """
@@ -50,9 +58,16 @@ class DatabaseService:
             logger.error(f"Error fetching bins: {str(e)}", exc_info=True)
             raise
 
-    def create_bin(self, bin_url):
+    def create_bin(self, bin_url: str) -> str:
         """Create a new bin in the database."""
         try:
+            # Validate input
+            if not bin_url or not isinstance(bin_url, str):
+                raise ValueError("bin_url must be a non-empty string")
+
+            if len(bin_url) > 255:
+                raise ValueError("bin_url is too long (max 255 characters)")
+
             query = """
             INSERT INTO Bins (path) VALUES (%s);
             """
@@ -67,9 +82,13 @@ class DatabaseService:
             logger.error(f"Error creating bin {bin_url}: {str(e)}", exc_info=True)
             raise
 
-    def get_bin_requests(self, bin_url):
+    def get_bin_requests(self, bin_url: str) -> List[Dict[str, Any]]:
         """Get all requests for a specific bin."""
         try:
+            # Validate input
+            if not bin_url or not isinstance(bin_url, str):
+                raise ValueError("bin_url must be a non-empty string")
+
             query = """
             SELECT requests.mongodb_doc_id
             FROM requests
@@ -96,8 +115,12 @@ class DatabaseService:
             logger.error(f"Error fetching requests for bin {bin_url}: {str(e)}", exc_info=True)
             raise
 
-    def delete_bin(self, bin_url):
+    def delete_bin(self, bin_url: str) -> str:
         """Delete a bin from the database."""
+        # Validate input
+        if not bin_url or not isinstance(bin_url, str):
+            raise ValueError("bin_url must be a non-empty string")
+
         query = """
         DELETE FROM bins WHERE path = %s;
         """
@@ -108,10 +131,21 @@ class DatabaseService:
                 rows_deleted = cursor.rowcount
         return f"{rows_deleted} bin(s) deleted in this operation."
 
-    def write_req(self, payload):
+    def write_req(self, payload: Dict[str, Any]) -> ObjectId:
         """Write a request to both MongoDB and PostgreSQL."""
         try:
+            # Validate payload
+            if not payload or not isinstance(payload, dict):
+                raise ValueError("payload must be a non-empty dictionary")
+
+            if "bin_url" not in payload:
+                raise ValueError("payload must contain 'bin_url' field")
+
             path = payload["bin_url"]
+
+            if not path or not isinstance(path, str):
+                raise ValueError("bin_url must be a non-empty string")
+
             mongo_db_object_id = self.mongo_db.Requests.insert_one(payload)
 
             query1 = """
@@ -141,8 +175,12 @@ class DatabaseService:
             logger.error(f"Error writing request: {str(e)}", exc_info=True)
             raise
       
-    def delete_bin_requests(self, bin_url):
+    def delete_bin_requests(self, bin_url: str) -> str:
         """Delete all requests for a specific bin from PostgreSQL."""
+        # Validate input
+        if not bin_url or not isinstance(bin_url, str):
+            raise ValueError("bin_url must be a non-empty string")
+
         query = """
         DELETE FROM requests
         WHERE bin_id IN (

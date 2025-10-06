@@ -1,5 +1,6 @@
-from flask import Flask, jsonify, Blueprint, request
+from flask import Flask, jsonify, Blueprint, request, Response
 from src.utilities import url_generator
+from typing import Union, Tuple, Optional, Any
 import logging
 
 logger = logging.getLogger(__name__)
@@ -7,9 +8,9 @@ logger = logging.getLogger(__name__)
 api = Blueprint('api', __name__, url_prefix='/api')
 
 # Database instance will be injected from app.py
-database = None
+database: Optional[Any] = None
 
-def init_database(db_instance):
+def init_database(db_instance: Any) -> None:
     """Initialize the database instance for this module."""
     global database
     database = db_instance
