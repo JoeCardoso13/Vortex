@@ -17,7 +17,7 @@ Start
 sudo systemctl start mongod
 ```
 
-Ensure that it'll start by itself following a system reboot:
+If you want, you can ensure that it'll start by itself following a system reboot:
 ```
 sudo systemctl enable mongod
 ```
