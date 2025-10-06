@@ -29,7 +29,7 @@ def is_valid_url(url):
     return (len(url) >= 7) and (len(url) < 10) and (is_unique_url(url)) and all([chars in ALLOWED_CHARS for chars in url])
 
 def is_existing_url(url):
-    db_urls = [record[0] for record in _database.get_paths()]
+    db_urls = [record[0] for record in _database.get_all_bins()]
 
     if url in db_urls:
         return True
