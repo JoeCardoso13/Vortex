@@ -48,10 +48,18 @@ def write_request(url, subpath=None):
 
 @app.route("/")
 def index():
-    get_new_url()
-    return "Hello, world!"
+    """Health check endpoint."""
+    return jsonify({
+        "service": "Vortex Request Bin",
+        "status": "running",
+        "version": "0.1.0"
+    })
 
 if __name__ == "__main__":
     debug = os.getenv('FLASK_DEBUG', 'True').lower() == 'true'
     port = int(os.getenv('FLASK_PORT', '5003'))
+
+    logger.info(f"Starting Vortex Request Bin server on port {port}")
+    logger.info(f"Debug mode: {debug}")
+
     app.run(debug=debug, port=port)
