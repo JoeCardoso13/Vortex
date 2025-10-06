@@ -1,38 +1,40 @@
-from flask import Flask, request, jsonify
+from flask import request
 from datetime import datetime
 
-def parse(request):
-    method = request.method
-    headers = request.headers
-    body = request.get_data(as_text=True)
-    params = request.args
-    path = request.path
-    time = datetime.now().isoformat()
+def parse(req):
+    """
+    Parse an incoming Flask request into a structured format for storage.
 
-    header_array = {}
+    Args:
+        req: Flask request object
 
-    for (x, y) in headers:
-        header_array[x] = y
+    Returns:
+        dict: Parsed request data including method, headers, body, etc.
+    """
+    # Extract basic request info
+    method = req.method
+    body = req.get_data(as_text=True)
+    timestamp = datetime.now().isoformat()
 
-    query_params = {}
-    for x in params:
-        query_params[x] = params[x]
+    # Convert headers to dict
+    headers = dict(req.headers)
 
-    full_path = path
-    if(len(query_params) != 0):
-        full_path = full_path + "?"
-        for query in query_params:
-            full_path = full_path + query + "=" + query_params[query] + "&"
-        full_path = full_path[:-1]
+    # Convert query params to dict (request.args is already dict-like)
+    query_params = dict(req.args)
 
-    data = {
+    # Get full path with query string (Flask provides this built-in)
+    # Strip leading '?' if present
+    full_path = req.full_path.rstrip('?') if req.full_path.endswith('?') else req.full_path
+
+    # Extract bin URL from path (first segment after /)
+    bin_url = req.path.split('/')[1] if len(req.path.split('/')) > 1 else ''
+
+    return {
         "method": method,
-        "timestamp": time,
+        "timestamp": timestamp,
         "path": full_path,
-        "headers": header_array,
+        "headers": headers,
         "query_params": query_params,
         "body": body,
-        "bin_url": path.split('/')[1]
+        "bin_url": bin_url
     }
-
-    return data
