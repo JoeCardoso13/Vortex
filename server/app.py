@@ -4,6 +4,10 @@ from src.utilities import url_generator
 from src.services.database_service import DatabaseService
 from src.services.parse_service import parse
 from src import api_router
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 app = Flask(__name__)
 CORS(app)
@@ -34,4 +38,6 @@ def index():
     return "Hello, world!"
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5003)
+    debug = os.getenv('FLASK_DEBUG', 'True').lower() == 'true'
+    port = int(os.getenv('FLASK_PORT', '5003'))
+    app.run(debug=debug, port=port)

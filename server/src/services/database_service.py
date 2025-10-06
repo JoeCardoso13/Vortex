@@ -2,12 +2,27 @@ from flask import jsonify
 from pymongo import MongoClient
 import psycopg2
 from bson.objectid import ObjectId
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 class DatabaseService:
     def __init__(self):
-        self.mongo_client = MongoClient('mongodb://localhost:27017/') 
-        self.mongo_db = self.mongo_client['RequestBin']
-        self.connection = psycopg2.connect(dbname='request_bin')
+        # MongoDB connection
+        mongo_uri = os.getenv('MONGO_URI', 'mongodb://localhost:27017/')
+        mongo_db_name = os.getenv('MONGO_DB_NAME', 'RequestBin')
+        self.mongo_client = MongoClient(mongo_uri)
+        self.mongo_db = self.mongo_client[mongo_db_name]
+
+        # PostgreSQL connection
+        self.connection = psycopg2.connect(
+            host=os.getenv('POSTGRES_HOST', 'localhost'),
+            port=os.getenv('POSTGRES_PORT', '5432'),
+            dbname=os.getenv('POSTGRES_DB', 'request_bin'),
+            user=os.getenv('POSTGRES_USER', 'postgres'),
+            password=os.getenv('POSTGRES_PASSWORD', '')
+        )
 
     def get_paths(self):
         query = """
