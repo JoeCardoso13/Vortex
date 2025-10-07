@@ -1,39 +1,73 @@
 import { useEffect, useState } from "react";
 import service from "../services/requestbin_service";
 import { Link, useNavigate } from "react-router-dom";
+import type { BinUrl } from "../types";
 
-const Home = ({ binList, setBinList }) => {
-  const [newUrl, setNewUrl] = useState('')
+interface HomeProps {
+  binList: BinUrl[];
+  setBinList: (binList: BinUrl[]) => void;
+}
+
+const Home = ({ binList, setBinList }: HomeProps) => {
+  const [newUrl, setNewUrl] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
-      service.getAllBins().then(data => setBinList(data.flat()));
-      service.generateBin().then(data => setNewUrl(data));
-  }, []);
+    const loadData = async () => {
+      try {
+        const [bins, generatedUrl] = await Promise.all([
+          service.getAllBins(),
+          service.generateBin()
+        ]);
+        setBinList(bins.flat());
+        setNewUrl(generatedUrl);
+      } catch (err) {
+        console.error('Failed to load data:', err);
+        if (err instanceof Error) {
+          alert(`Error loading data: ${err.message}`);
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadData();
+  }, [setBinList]);
   
-  const handleFormSubmission = async (formData) => {
+  const handleFormSubmission = async (formData: FormData) => {
     try {
-      const newUrl = formData.get('new_url');
+      const newUrl = formData.get('new_url') as string;
       const newBin = await service.createBin(newUrl);
-      const updatedList = binList.slice();
 
-      updatedList.push(newBin);
-      setBinList(updatedList);
-      
+      setBinList([...binList, newBin]);
+
       alert(`${newBin} whirl has been created!`);
       navigate(`/whirl/${newBin}`);
     } catch (err) {
-      if (err) {
+      if (err instanceof Error) {
         alert(err.message);
       }
     }
   };
 
-  const redirectHome = (e) => {
+  const redirectHome = (e: React.MouseEvent) => {
     e.preventDefault();
     navigate('/home');
   };
   
+  if (isLoading) {
+    return (
+      <>
+        <header>
+          <h2 onClick={redirectHome}>Vor<em>tex</em></h2>
+        </header>
+        <main>
+          <p>Loading...</p>
+        </main>
+      </>
+    );
+  }
+
   return (
     <>
       <header>
@@ -41,7 +75,7 @@ const Home = ({ binList, setBinList }) => {
       </header>
 
       <main>
-        <div id='home-flex' className='home-flex'>
+        <div className='home-flex'>
           <NewBinForm
             onFormSubmission={handleFormSubmission}
             newUrl={newUrl}
@@ -50,18 +84,30 @@ const Home = ({ binList, setBinList }) => {
           <Bins binList={binList} />
         </div>
       </main>
-    </>  
+    </>
   );
 };
 
-const NewBinForm = ({ onFormSubmission, newUrl, setNewUrl}) => {
-  const handleFormUrlChange = (e) => {
+interface NewBinFormProps {
+  onFormSubmission: (formData: FormData) => Promise<void>;
+  newUrl: string;
+  setNewUrl: (url: string) => void;
+}
+
+const NewBinForm = ({ onFormSubmission, newUrl, setNewUrl }: NewBinFormProps) => {
+  const handleFormUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setNewUrl(e.target.value);
-  };  
-  
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    onFormSubmission(formData);
+  };
+
   return (
-    <div id='new_bin_form' className='new_bin_form'>
-      <form id='new_bin_form' action={onFormSubmission}>
+    <div className='new_bin_form'>
+      <form onSubmit={handleSubmit}>
         <h1>New Whirl</h1>
         <p>Click the button below to create a new whirl!</p>
         <label htmlFor='new_url'>http://localhost:5173/whirl/</label>
@@ -79,11 +125,15 @@ const NewBinForm = ({ onFormSubmission, newUrl, setNewUrl}) => {
   );
 };  
 
-const Bins = ({ binList }) => {
+interface BinsProps {
+  binList: BinUrl[];
+}
+
+const Bins = ({ binList }: BinsProps) => {
   return (
-    <div id='bin_list' className='bin_list'>
-      <div id='bin_list_label'><h3>Available Whirls:</h3></div>
-      <div id='bin_list_items' className='bin_list_items'>
+    <div className='bin_list'>
+      <div><h3>Available Whirls:</h3></div>
+      <div className='bin_list_items'>
         <ul>
           {binList.map((binUrl, idx) => {
             return (

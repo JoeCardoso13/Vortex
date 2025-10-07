@@ -7,9 +7,10 @@ import {
 
 import Bin from './components/Bin';
 import Home from './components/Home';
+import type { BinUrl } from './types';
 
 const App = () => {
-  const [binList, setBinList] = useState([]);
+  const [binList, setBinList] = useState<BinUrl[]>([]);
 
   return (
     <Router>

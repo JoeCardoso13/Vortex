@@ -23,8 +23,6 @@ export default tseslint.config(
         'warn',
         { allowConstantExport: true },
       ],
-      "@eslint/no-unused-labels": "warn",
-      "@typescript-eslint/no-unused-labels": "warn"
     },
   },
 )

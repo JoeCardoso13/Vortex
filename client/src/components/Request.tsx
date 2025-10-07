@@ -1,13 +1,20 @@
 import { useState } from "react";
+import type { RequestData, VisibilityState } from "../types";
+import clockIcon from '../assets/clock.svg';
+import calendarIcon from '../assets/calendar.svg';
 
-const Request = ({ data }) => {
-  const [visibility, setVisibility] = useState({
+interface RequestProps {
+  data: RequestData;
+}
+
+const Request = ({ data }: RequestProps) => {
+  const [visibility, setVisibility] = useState<VisibilityState>({
     headers: 'hidden',
     body: 'hidden',
     queryParams: 'hidden'
   });
 
-  const toggleVisibility = (prop) => {
+  const toggleVisibility = (prop: keyof VisibilityState) => {
     const newStatus = visibility[prop] === 'visible' ? 'hidden' : 'visible';
 
     setVisibility({
@@ -43,30 +50,48 @@ const Request = ({ data }) => {
   );
 };
 
-const Method = ({ data }) => {
+interface MethodProps {
+  data: string;
+}
+
+const Method = ({ data }: MethodProps) => {
   return (
     <dt className='method'>[{data}]</dt>
   );
 };
 
-const TimeStamp = ({ data }) => {
+interface TimeStampProps {
+  data: string;
+}
+
+const TimeStamp = ({ data }: TimeStampProps) => {
   const [date, time] = [data.slice(0, 10), data.slice(11, 19)];
 
   return (
     <>
-      <dt className='time'><img id='clock' src='/src/assets/clock.svg' /> {time}</dt>
-      <dt className='date'><img id='calendar' src='/src/assets/calendar.svg' /> {date}</dt>
+      <dt className='time'><img id='clock' src={clockIcon} alt="Clock" /> {time}</dt>
+      <dt className='date'><img id='calendar' src={calendarIcon} alt="Calendar" /> {date}</dt>
     </>
   );
 };
 
-const Path = ({ data }) => {
+interface PathProps {
+  data: string;
+}
+
+const Path = ({ data }: PathProps) => {
   return (
     <dt className='path'>{data}</dt>
   )
 };
 
-const Headers = ({ data, visibility, toggleVisibility }) => {
+interface HeadersProps {
+  data: Record<string, string>;
+  visibility: VisibilityState;
+  toggleVisibility: (prop: keyof VisibilityState) => void;
+}
+
+const Headers = ({ data, visibility, toggleVisibility }: HeadersProps) => {
   return (
     <dt>
       <button type='button' onClick={() => toggleVisibility('headers')}>Headers</button>
@@ -81,7 +106,13 @@ const Headers = ({ data, visibility, toggleVisibility }) => {
   );
 };
 
-const Body = ({ data, visibility, toggleVisibility }) => {
+interface BodyProps {
+  data?: unknown;
+  visibility: VisibilityState;
+  toggleVisibility: (prop: keyof VisibilityState) => void;
+}
+
+const Body = ({ data, visibility, toggleVisibility }: BodyProps) => {
   if (data) {
     return (
       <dt>
@@ -94,7 +125,13 @@ const Body = ({ data, visibility, toggleVisibility }) => {
   }
 };
 
-const QueryParams = ({ data, visibility, toggleVisibility }) => {
+interface QueryParamsProps {
+  data: Record<string, string>;
+  visibility: VisibilityState;
+  toggleVisibility: (prop: keyof VisibilityState) => void;
+}
+
+const QueryParams = ({ data, visibility, toggleVisibility }: QueryParamsProps) => {
   if (Object.values(data).length) {
     return (
       <dt>
