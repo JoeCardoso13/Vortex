@@ -28,14 +28,23 @@ class DatabaseService:
             self.mongo_db = self.mongo_client[mongo_db_name]
             logger.info(f"Connected to MongoDB: {mongo_db_name}")
 
-            # PostgreSQL connection
-            self.connection = psycopg2.connect(
-                host=os.getenv('POSTGRES_HOST', 'localhost'),
-                port=os.getenv('POSTGRES_PORT', '5432'),
-                dbname=os.getenv('POSTGRES_DB', 'request_bin'),
-                user=os.getenv('POSTGRES_USER', 'postgres'),
-                password=os.getenv('POSTGRES_PASSWORD', '')
-            )
+            # PostgreSQL connection using Unix socket (peer authentication)
+            postgres_password = os.getenv('POSTGRES_PASSWORD', '')
+            if postgres_password:
+                # Use TCP connection with password
+                self.connection = psycopg2.connect(
+                    host=os.getenv('POSTGRES_HOST', 'localhost'),
+                    port=os.getenv('POSTGRES_PORT', '5432'),
+                    dbname=os.getenv('POSTGRES_DB', 'request_bin'),
+                    user=os.getenv('POSTGRES_USER', 'postgres'),
+                    password=postgres_password
+                )
+            else:
+                # Use Unix socket connection (peer authentication, no password needed)
+                self.connection = psycopg2.connect(
+                    dbname=os.getenv('POSTGRES_DB', 'request_bin'),
+                    user=os.getenv('POSTGRES_USER', 'postgres')
+                )
             logger.info("Connected to PostgreSQL")
         except Exception as e:
             logger.error(f"Database connection error: {str(e)}", exc_info=True)
