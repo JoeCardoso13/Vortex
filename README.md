@@ -16,40 +16,40 @@ Then follow instructions in the README.md files from the `server/` and `client/`
 Vortex uses a **hybrid PostgreSQL + MongoDB database system** where PostgreSQL manages relational structure and MongoDB stores flexible request data.
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                      Incoming Request                       │
-└────────────────────────┬────────────────────────────────────┘
-                         │
-                         ▼
-              ┌──────────────────────┐
-              │  DatabaseService     │
-              │   write_req()        │
-              └─────────┬────────────┘
-                        │
-          ┌─────────────┴─────────────┐
-          │                           │
-          ▼                           ▼
-┌──────────────────┐        ┌──────────────────┐
-│    MongoDB       │        │   PostgreSQL     │
-│                  │        │                  │
-│  Requests        │◄───────│  Requests        │
-│  Collection      │   ref  │  Table           │
-│                  │        │                  │
-│  {               │        │  ┌─────────────┐ │
-│    headers: {},  │        │  │ bin_id      │ │
-│    body: {},     │        │  │ mongodb_    │ │
-│    method: "GET",│        │  │   doc_id ───┼─┼──┐
-│    ...           │        │  └─────────────┘ │  │
-│  }               │        │                  │  │
-│                  │        │  Bins Table      │  │
-│  ObjectId:       │        │  ┌─────────────┐ │  │
-│  507f1f77bcf...  │◄───────┼──│ id          │ │  │
-│                  │        │  │ path        │ │  │
-└──────────────────┘        │  └─────────────┘ │  │
-                            └──────────────────┘  │
-                                                  │
-                            Stores as VARCHAR(24) │
-                            string reference ─────┘
+                ┌─────────────────────────────────────────────────────────────┐
+                │                      Incoming Request                       │
+                └────────────────────────┬────────────────────────────────────┘
+                                         │
+                                         ▼
+                              ┌──────────────────────┐
+                              │  DatabaseService     │
+                              │   write_req()        │
+                              └─────────┬────────────┘
+                                        │
+                          ┌─────────────┴─────────────┐
+                          │                           │
+                          ▼                           ▼
+                ┌──────────────────┐        ┌──────────────────┐
+                │    MongoDB       │        │   PostgreSQL     │
+                │                  │        │                  │
+                │  Requests        │◄───────│  Requests        │
+                │  Collection      │   ref  │  Table           │
+                │                  │        │                  │
+                │  {               │        │  ┌─────────────┐ │
+                │    headers: {},  │        │  │ bin_id      │ │
+                │    body: {},     │        │  │ mongodb_    │ │
+                │    method: "GET",│        │  │   doc_id ───┼─┼──┐
+                │    ...           │        │  └─────────────┘ │  │
+                │  }               │        │                  │  │
+                │                  │        │  Bins Table      │  │
+                │  ObjectId:       │        │  ┌─────────────┐ │  │
+                │  507f1f77bcf...  │◄───────┼──│ id          │ │  │
+                │                  │        │  │ path        │ │  │
+                └──────────────────┘        │  └─────────────┘ │  │
+                                            └──────────────────┘  │
+                                                                  │
+                                            Stores as VARCHAR(24) │
+                                            string reference ─────┘
 ```
 
 ### How It Works
